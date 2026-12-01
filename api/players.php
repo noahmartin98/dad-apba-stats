@@ -1,19 +1,15 @@
 <?php
-// Assumes this file creates a mysqli connection called $conn
+// $conn is a PDO connection created in database-connect.php
 require __DIR__ . '/database-connect.php';
-
-$sql = 'SELECT player_id, first_name, last_name FROM player ORDER BY last_name, first_name';
-$result = mysqli_query($conn, $sql);
 
 $players = [];
 $error = null;
 
-if ($result) {
-    while ($row = mysqli_fetch_assoc($result)) {
-        $players[] = $row;
-    }
-} else {
-    $error = mysqli_error($conn);
+try {
+    $stmt = $conn->query('SELECT player_id, first_name, last_name FROM player ORDER BY last_name, first_name');
+    $players = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $error = $e->getMessage();
 }
 ?>
 <!DOCTYPE html>
