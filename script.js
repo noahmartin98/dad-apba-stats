@@ -1,5 +1,5 @@
-// Change this to match your PHP file in the api folder
-const API_URL = "/api/index.php";
+// Each page sets its own endpoint, e.g. <body data-api="/players">
+const API_URL = document.body.dataset.api;
 
 let rows = [];
 
