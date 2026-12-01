@@ -1,21 +1,26 @@
-<?php
-header('Content-Type: application/json');
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Players</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-api="/players">
+  <main>
+    <h1>Players</h1>
+    <p class="sub"><a href="index.html">Home</a></p>
 
-// Assumes this file creates a mysqli connection called $conn
-require __DIR__ . '/database-connect.php';
+    <input id="search" type="search" placeholder="Search players..." aria-label="Search">
+    <div id="status">Loading...</div>
+    <div class="table-wrap">
+      <table>
+        <thead id="head"></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+  </main>
 
-$sql = 'SELECT player_id, first_name, last_name FROM player ORDER BY last_name, first_name';
-$result = mysqli_query($conn, $sql);
-
-if (!$result) {
-    http_response_code(500);
-    echo json_encode(['error' => 'Query failed']);
-    exit;
-}
-
-$players = [];
-while ($row = mysqli_fetch_assoc($result)) {
-    $players[] = $row;
-}
-
-echo json_encode($players, JSON_UNESCAPED_UNICODE);
+  <script src="script.js"></script>
+</body>
+</html>
