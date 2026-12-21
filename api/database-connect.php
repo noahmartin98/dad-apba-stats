@@ -1,21 +1,26 @@
 <?php
-$uri = "mysql://avnadmin:AVNS_s9w_D_bs4m3e3bGzvGe@mysql-c4b6f13-sportssim98-2816.g.aivencloud.com:24353/defaultdb?ssl-mode=REQUIRED";
-$fields = parse_url($uri);
+$host     = "gateway01.us-east-1.prod.aws.tidbcloud.com";
+$port     = "4000";
+$dbname   = "dad_apba_stats";
+$username = "49EVDe1b1c8QVRU.root";
+$password = "C0MC1qAbvKJWFthW";
 
-// FIXED: Use the correct, standardized array keys from parse_url()
-$dsn = "mysql:";
-$dsn .= "host=" . $fields["host"];
-$dsn .= ";port=" . $fields["port"];
-$dsn .= ";dbname=dad_apba"; // Your target database name
-$dsn .= ";sslmode=verify-ca;sslrootcert=/absolute/path/to/ca.pem";
+$ssl_ca = file_exists('/etc/ssl/certs/ca-certificates.crt')
+    ? '/etc/ssl/certs/ca-certificates.crt'
+    : __DIR__ . '/isrgrootx1.pem';
 
-$username = $fields["user"];
-$password = $fields["pass"];
+$dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
+
+$options = [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    Pdo\Mysql::ATTR_SSL_CA       => $ssl_ca,
+];
 
 try {
-    $conn = new PDO($dsn, $username, $password);
-    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $conn = new PDO($dsn, $username, $password, $options);
+    $conn->exec("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
 } catch (PDOException $e) {
-    echo "Connection failed: " . $e->getMessage();
+    die("Connection failed: " . $e->getMessage());
 }
 ?>
