@@ -42,8 +42,8 @@ try {
             <?php foreach ($players as $p): ?>
               <tr>
                 <td><?= htmlspecialchars($p['player_id']) ?></td>
-                <td><?= htmlspecialchars($p['first_name']) ?></td>
-                <td><?= htmlspecialchars($p['last_name']) ?></td>
+                <td><a href="player.php?player_id=<?= (int)$p['player_id'] ?>"><?= htmlspecialchars($p['first_name']) ?></a></td>
+                <td><a href="player.php?player_id=<?= (int)$p['player_id'] ?>"><?= htmlspecialchars($p['last_name']) ?></a></td>
               </tr>
             <?php endforeach; ?>
           </tbody>

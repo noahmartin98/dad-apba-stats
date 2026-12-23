@@ -1,0 +1,4 @@
+To Do
+- Add players for rest of teams
+
+- Figure out database back up in case server gets shut down

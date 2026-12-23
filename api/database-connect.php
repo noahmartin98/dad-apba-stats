@@ -9,12 +9,16 @@ $ssl_ca = file_exists('/etc/ssl/certs/ca-certificates.crt')
     ? '/etc/ssl/certs/ca-certificates.crt'
     : __DIR__ . '/isrgrootx1.pem';
 
+$ssl_attr = defined('Pdo\Mysql::ATTR_SSL_CA')
+    ? \Pdo\Mysql::ATTR_SSL_CA
+    : PDO::MYSQL_ATTR_SSL_CA;
+
 $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
 
 $options = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    Pdo\Mysql::ATTR_SSL_CA       => $ssl_ca,
+    $ssl_attr                    => $ssl_ca,
 ];
 
 try {

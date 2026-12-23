@@ -1,0 +1,20 @@
+
+Your New Daily Workflow (No More Pushing Every Edit!)
+
+1. Start your local server whenever you sit down to code:
+	• Open Command Prompt and run:
+cd C:\Users\noah2\Desktop\dad-apba-stats
+php -S localhost:8000
+Use code with caution.
+	• Open http://localhost:8000 in your browser.
+2. Edit and test instantly:
+	• Open your project folder in VS Code (or your preferred editor), make changes to any .html, .css, .js, or .php file, hit Ctrl + S, and refresh your browser tab to see the update immediately.
+3. Keep your .env.local safe before pushing:
+	• Double-check that your .gitignore file includes .env.local and .vercel so your Aiven credentials never get uploaded to GitHub.
+4. Push to GitHub only when you're ready to deploy:
+	• When your changes are tested and working locally, push them to GitHub to update your live Vercel and GitHub Pages site:cmd
+git add .
+git commit -m "Describe your changes"
+git push
+Use code with caution.
+If you'd like, I can help you verify your .gitignore file so no secrets get pushed, or set up a one-click .bat shortcut on your Desktop to launch php -S localhost:8000 automatically.

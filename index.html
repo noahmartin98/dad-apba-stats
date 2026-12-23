@@ -8,11 +8,53 @@
 </head>
 <body>
   <main>
-    <h1>Baseball Database</h1>
-    <p class="sub">Pick a page.</p>
-    <ul>
-      <li><a href="api/players.php">Players</a></li>
-    </ul>
+    <header class="hero">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="ball" cx="32" cy="32" r="28"/>
+        <path class="seam" d="M17 11c9 9 9 33 0 42M47 11c-9 9-9 33 0 42"/>
+      </svg>
+      <div>
+        <h1>Baseball Database</h1>
+        <p class="sub">Every game, every stat, in one place.</p>
+      </div>
+    </header>
+
+    <nav class="menu">
+      <a class="card-link" href="api/players.php">
+        <span class="card-title">Players</span>
+        <span class="card-desc">Everyone in the database, with career stats and game logs</span>
+      </a>
+
+      <a class="card-link" href="api/teams.php">
+        <span class="card-title">Teams</span>
+        <span class="card-desc">Records, rosters, and game logs</span>
+      </a>
+
+      <a class="card-link" href="api/league_batting.php">
+        <span class="card-title">Batting stats</span>
+        <span class="card-desc">League-wide hitting, sortable by any column</span>
+      </a>
+
+      <a class="card-link" href="api/league_pitching.php">
+        <span class="card-title">Pitching stats</span>
+        <span class="card-desc">League-wide pitching, sortable by any column</span>
+      </a>
+
+      <a class="card-link" href="api/games.php">
+        <span class="card-title">Games</span>
+        <span class="card-desc">Box scores and results</span>
+      </a>
+
+      <a class="card-link" href="api/bracket.php">
+        <span class="card-title">Playoff bracket</span>
+        <span class="card-desc">The 2023 postseason, round by round</span>
+      </a>
+
+      <a class="card-link" href="api/enter_game.php">
+        <span class="card-title">Enter a game</span>
+        <span class="card-desc">Add a new game's stats (passcode required)</span>
+      </a>
+    </nav>
   </main>
 </body>
 </html>
