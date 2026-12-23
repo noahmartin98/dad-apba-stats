@@ -104,8 +104,8 @@ try {
     echo '<div class="bracket-wrap"><div class="bracket">';
     echo '<div class="b-league" style="grid-column:1 / span 3;grid-row:1">American League</div>';
     echo '<div class="b-league" style="grid-column:5 / span 3;grid-row:1">National League</div>';
-    foreach ([1 => 'Wild Card · Bo3', 2 => 'Division Series · Bo5', 3 => 'ALCS · Bo7', 4 => 'World Series · Bo7',
-              5 => 'NLCS · Bo7', 6 => 'Division Series · Bo5', 7 => 'Wild Card · Bo3'] as $c => $label)
+    foreach ([1 => 'Wild Card', 2 => 'ALDS', 3 => 'ALCS', 4 => 'World Series',
+              5 => 'NLCS', 6 => 'NLDS', 7 => 'Wild Card'] as $c => $label)
         echo '<div class="b-head" style="grid-column:' . $c . ';grid-row:2">' . $label . '</div>';
     foreach (['AL' => [1, 2, 3], 'NL' => [7, 6, 5]] as $L => [$cWc, $cDs, $cCs]) {
         render_card($lg[$L]['wc2'], $cWc, 3, $seedOf);   // 4 v 5 on top
