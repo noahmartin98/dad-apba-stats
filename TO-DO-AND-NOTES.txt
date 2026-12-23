@@ -1,5 +1,7 @@
 To Do
 - Add players for rest of teams
 - Get rid of "BO3, BO5, BO7" on bracket page. Also fix bracket scroll
+- Add an add player link on the player page.
+- Maybe a universal navbar?
 
 - Figure out database back up in case server gets shut down
