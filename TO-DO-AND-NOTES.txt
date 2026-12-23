@@ -1,6 +1,7 @@
 To Do
 ✓ Add players for rest of teams
-- Get rid of "BO3, BO5, BO7" on bracket page. Also fix bracket scroll
+✓ Get rid of "BO3, BO5, BO7" on bracket page
+- Fix bracket scroll
 - Add an add player link on the player page.
 - Maybe a universal navbar?
 - Add rosters link to other places, rn only available on enter game page (same as add player/add team)
