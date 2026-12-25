@@ -326,10 +326,10 @@ h2 a { color: inherit; }
 .box td:first-child a { font-weight: 600; }
 
 /* ---------- Playoff bracket ---------- */
-.bracket-wrap { overflow-x: auto; padding-bottom: 8px; }
+.bracket-wrap { overflow-x: auto; padding: 4px 4px 10px; }
 .bracket {
-  display: grid; grid-template-columns: repeat(7, minmax(165px, 1fr));
-  gap: 14px 16px; min-width: 1180px; align-items: center;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px 12px; min-width: 960px; align-items: center;
 }
 .b-league {
   text-align: center; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
@@ -398,3 +398,42 @@ h2 a { color: inherit; }
   .hero-team.away, .hero-team.home { align-items: center; text-align: center; }
   .hero-score { order: -1; }
 }
+
+/* ---------- Top navigation bar ---------- */
+html { scroll-padding-top: 64px; }
+.topnav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); padding-top: env(safe-area-inset-top, 0px); }
+.topnav-inner { max-width: 1280px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.topnav .brand { font-weight: 800; color: var(--accent); padding: 12px 10px 12px 0; margin-right: 6px; white-space: nowrap; }
+.nav-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0; flex: 1; }
+.nav-links a, .nav-links .linkbtn { padding: 12px 10px; color: var(--text); font-weight: 500; font-size: .95rem; border-bottom: 3px solid transparent; }
+.nav-links a:hover, .nav-links .linkbtn:hover { color: var(--accent); text-decoration: none; }
+.nav-links a.active { color: var(--accent); border-bottom-color: var(--accent); }
+.nav-links .admin-link { font-size: .88rem; color: var(--muted); }
+.nav-links .push { margin-left: auto; }
+.nav-links form { margin: 0; display: inline; }
+.nav-sep { width: 1px; height: 20px; background: var(--border); margin: 0 8px; }
+.nav-toggle { display: none; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; color: var(--text); font-size: 1.1rem; cursor: pointer; margin-left: auto; }
+@media (max-width: 860px) {
+  .nav-toggle { display: block; }
+  .nav-links { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; padding-bottom: 8px; }
+  .topnav.open .nav-links { display: flex; }
+  .nav-links a, .nav-links .linkbtn { padding: 10px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+  .nav-links .push { margin-left: 0; }
+  .nav-sep { display: none; }
+}
+
+/* ---------- League leaders ---------- */
+.leaders { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.leader-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px 12px; border-top: 3px solid var(--accent); }
+.leader-card h3 { margin: 0 0 8px; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.leader-card ol { list-style: none; margin: 0; padding: 0; }
+.leader-card li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.leader-card li:last-child { border-bottom: none; }
+.leader-card .rk { width: 1.7rem; color: var(--muted); font-size: .8rem; font-weight: 700; flex: none; }
+.leader-card li.more { color: var(--muted); font-size: .8rem; font-style: italic; display: block; }
+.leader-card .who { flex: 1; min-width: 0; }
+.leader-card .who a { font-weight: 600; }
+.leader-card .tm { color: var(--muted); font-size: .75rem; margin-left: 4px; }
+.leader-card .val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.leader-card li.top .who a, .leader-card li.top .val { font-weight: 800; color: var(--accent); }
+.leader-note { margin: 8px 0 0; font-size: .75rem; color: var(--muted); }

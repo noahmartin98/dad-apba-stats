@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/navbar.php';
 require_login();
 require __DIR__ . '/database-connect.php';   // provides $conn (PDO)
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -94,9 +94,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<?php site_nav(); ?>
 <main class="entry" style="max-width:720px">
   <h1>Add players</h1>
-  <div class="sub" style="color:var(--muted);margin-bottom:20px"><a href="/index.html">Home</a> · <a href="enter_game.php">Enter a game</a> · <a href="add_team.php">Add a team</a> · <a href="roster.php">Rosters</a> · <a href="players.php">All players</a> · <?= logout_form() ?></div>
 
   <?php if ($error): ?><div class="errors"><?= h($error) ?></div><?php endif; ?>
   <?php if ($done): ?>

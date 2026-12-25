@@ -1,6 +1,6 @@
 <?php
 // Manage which players are on each team's roster for a season.
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/navbar.php';
 require_login();
 require __DIR__ . '/database-connect.php';   // provides $conn (PDO)
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -82,9 +82,9 @@ if (!$error) {
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<?php site_nav(); ?>
 <main class="entry" style="max-width:900px">
   <h1>Rosters</h1>
-  <div class="sub" style="color:var(--muted);margin-bottom:20px"><a href="/index.html">Home</a> · <a href="enter_game.php">Enter a game</a> · <a href="add_player.php">Add players</a> · <a href="add_team.php">Add a team</a> · <?= logout_form() ?></div>
 
   <?php if ($error): ?><div class="errors"><?= h($error) ?></div><?php endif; ?>
   <?php if ($msg !== '' && !$error): ?><div id="status"><?= h($msg) ?></div><?php endif; ?>

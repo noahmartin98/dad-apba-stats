@@ -1,6 +1,8 @@
 <?php
 // Shared helpers for the stats pages (player, team, league batting/pitching).
 
+require_once __DIR__ . '/navbar.php';
+
 if (!function_exists('h')) {
     function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 }
@@ -83,9 +85,8 @@ function season_form($seasons, $cur, $keep = []) {
 
 function page_start($title, $h1, $sub = '') {
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-       . '<title>' . h($title) . '</title><link rel="stylesheet" href="/style.css"></head><body><main class="wide">'
-       . '<h1>' . h($h1) . '</h1><p class="sub"><a href="/index.html">Home</a> · <a href="players.php">Players</a> · '
-       . '<a href="teams.php">Teams</a> · <a href="league_batting.php">Batting</a> · <a href="league_pitching.php">Pitching</a> · '
-       . '<a href="games.php">Games</a> · <a href="bracket.php">Bracket</a>' . ($sub ? ' · ' . h($sub) : '') . '</p>';
+       . '<title>' . h($title) . '</title><link rel="stylesheet" href="/style.css"></head><body>';
+    site_nav();
+    echo '<main class="wide"><h1>' . h($h1) . '</h1>' . ($sub ? '<p class="sub">' . h($sub) . '</p>' : '');
 }
 function page_end() { echo '<script src="/sort.js"></script></main></body></html>'; }

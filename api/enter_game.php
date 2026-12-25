@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/navbar.php';
 require_login();
 require __DIR__ . '/database-connect.php';   // provides $conn (PDO)
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -256,9 +256,9 @@ for ($d = 0, $seed = []; $d < 9; $d++) $seed[] = ['order' => $d + 1];
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<?php site_nav(); ?>
 <main class="wide entry">
   <h1><?= $editGame ? 'Edit game #' . $editId : 'Enter a game' ?></h1>
-  <div class="sub" style="color:var(--muted);margin-bottom:20px"><a href="/index.html">Home</a> · <a href="games.php">All games</a> · <a href="add_player.php">Add a player</a> · <a href="add_team.php">Add a team</a> · <a href="roster.php">Rosters</a> · <?= logout_form() ?></div>
   <?php if ($editGame): ?><p class="hint">Saving replaces this game's stats with what's below. <a href="box_score.php?game_id=<?= $editId ?>">View the box score</a></p><?php endif; ?>
 
   <?php if ($errors): ?><div class="errors"><strong>Nothing was saved yet:</strong><ul><?php foreach (array_unique($errors) as $e): ?><li><?= h($e) ?></li><?php endforeach; ?></ul></div><?php endif; ?>

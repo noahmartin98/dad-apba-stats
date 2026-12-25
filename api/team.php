@@ -20,6 +20,7 @@ try {
     $seasons = seasons($conn);
     $season = pick_season($seasons);
     season_form($seasons, $season, ['team_id' => $teamId]);
+    if (is_logged_in()) echo '<p class="sub"><a href="roster.php?team_id=' . (int)$teamId . '&amp;season=' . (int)$season . '">Manage this team\'s roster</a></p>';
     $sw = $season ? ' AND g.season = ?' : '';
     $params = $season ? [$teamId, $season] : [$teamId];
 

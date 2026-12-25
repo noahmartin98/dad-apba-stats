@@ -1,5 +1,6 @@
 <?php
 // $conn is a PDO connection created in database-connect.php
+require_once __DIR__ . '/navbar.php';
 require __DIR__ . '/database-connect.php';
 
 $players = [];
@@ -21,9 +22,10 @@ try {
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<?php site_nav(); ?>
   <main>
     <h1>Players</h1>
-    <p class="sub"><a href="/index.html">Home</a></p>
+    <?php if (is_logged_in()): ?><p class="sub"><a href="add_player.php">+ Add players</a></p><?php endif; ?>
 
     <?php if ($error): ?>
       <div id="status">Could not load players: <?= htmlspecialchars($error) ?></div>

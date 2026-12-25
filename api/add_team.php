@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/navbar.php';
 require_login();
 require __DIR__ . '/database-connect.php';   // provides $conn (PDO)
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -50,9 +50,9 @@ $teams = $conn->query('SELECT team_id, name, abbr FROM team ORDER BY name')->fet
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<?php site_nav(); ?>
 <main class="entry" style="max-width:640px">
   <h1>Add a team</h1>
-  <div class="sub" style="color:var(--muted);margin-bottom:20px"><a href="/index.html">Home</a> · <a href="enter_game.php">Enter a game</a> · <a href="add_player.php">Add players</a> · <a href="roster.php">Rosters</a> · <?= logout_form() ?></div>
 
   <?php if ($added !== '' && !$error): ?><div id="status">Added <strong><?= h($added) ?></strong>. Add another below.</div><?php endif; ?>
   <?php if ($error): ?><div class="errors"><?= h($error) ?></div><?php endif; ?>

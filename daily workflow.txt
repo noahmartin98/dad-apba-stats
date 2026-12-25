@@ -18,3 +18,10 @@ git commit -m "Describe your changes"
 git push
 Use code with caution.
 If you'd like, I can help you verify your .gitignore file so no secrets get pushed, or set up a one-click .bat shortcut on your Desktop to launch php -S localhost:8000 automatically.
+
+
+Push Local Edits to Server:
+cd C:\Users\noah2\Desktop\dad-apba-stats
+git add .
+git commit -m "Describe your update"
+git push origin main

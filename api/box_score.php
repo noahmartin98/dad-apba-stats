@@ -1,7 +1,7 @@
 <?php
 // Usage: box_score.php?game_id=1
 // $conn is a PDO connection created in database-connect.php
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/navbar.php';
 require __DIR__ . '/database-connect.php';
 
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
@@ -106,6 +106,24 @@ if (!$error) {
             foreach ($teams[$ha]['pitchers'] as $p) if (!empty($p[$col])) $decisions[$label][] = $p;
         }
     }
+    // Season record through this game: W-L for the winner and loser, total saves for the closer
+    if ($decisions) {
+        $recStmt = $conn->prepare('SELECT COALESCE(SUM(ps.win), 0) AS w, COALESCE(SUM(ps.loss), 0) AS l, COALESCE(SUM(ps.save_credit), 0) AS sv
+                                   FROM pitching_statline ps JOIN game g ON g.game_id = ps.game_id
+                                   WHERE ps.player_id = ? AND g.season = ? AND g.game_id <= ?');
+        $recCache = [];
+        foreach ($decisions as $label => $rows) {
+            foreach ($rows as $i => $p) {
+                $pid = (int)$p['player_id'];
+                if (!array_key_exists($pid, $recCache)) {
+                    try { $recStmt->execute([$pid, $game['season'], $gameId]); $recCache[$pid] = $recStmt->fetch(PDO::FETCH_ASSOC); }
+                    catch (PDOException $e) { $recCache[$pid] = null; }
+                }
+                $r = $recCache[$pid];
+                $decisions[$label][$i]['rec'] = !$r ? '' : ($label === 'SV' ? (string)(int)$r['sv'] : (int)$r['w'] . '-' . (int)$r['l']);
+            }
+        }
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -117,8 +135,9 @@ if (!$error) {
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<?php site_nav(); ?>
   <main class="wide">
-    <p class="sub"><a href="/index.html">Home</a> · <a href="games.php">All games</a><?= is_logged_in() ? ' · <a href="enter_game.php?game_id=' . (int)$gameId . '">Edit game</a>' : '' ?></p>
+    <?php if (is_logged_in()): ?><p class="sub"><a href="enter_game.php?game_id=<?= (int)$gameId ?>">Edit this game</a></p><?php endif; ?>
 
     <?php if ($error): ?>
       <h1>Box score</h1>
@@ -176,7 +195,7 @@ if (!$error) {
         <p class="decisions">
           <?php $bits = [];
           foreach ($decisions as $label => $rows) {
-              $names = array_map(function ($p) { return '<a href="player.php?player_id=' . (int)$p['player_id'] . '">' . h($p['first_name'] . ' ' . $p['last_name']) . '</a>'; }, $rows);
+              $names = array_map(function ($p) { return '<a href="player.php?player_id=' . (int)$p['player_id'] . '">' . h($p['first_name'] . ' ' . $p['last_name']) . '</a>' . (($p['rec'] ?? '') !== '' ? ' (' . h($p['rec']) . ')' : ''); }, $rows);
               $bits[] = '<strong>' . $label . '</strong> ' . implode(', ', $names);
           }
           echo implode(' <span class="sep">·</span> ', $bits); ?>

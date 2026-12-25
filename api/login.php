@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/navbar.php';
 $cfg  = is_file(__DIR__ . '/admin-config.php') ? require __DIR__ . '/admin-config.php' : [];
 $hash = $cfg['password_hash'] ?? '';
 $next = basename($_GET['next'] ?? $_POST['next'] ?? '');
@@ -26,9 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<?php site_nav(); ?>
   <main style="max-width:420px">
     <h1>Log in</h1>
-    <p class="sub"><a href="/index.html">Home</a></p>
     <?php if ($error): ?><div class="errors"><?= htmlspecialchars($error) ?></div><?php endif; ?>
     <form method="post">
       <input type="hidden" name="next" value="<?= htmlspecialchars($next) ?>">

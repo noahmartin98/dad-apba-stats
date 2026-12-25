@@ -1,6 +1,6 @@
 <?php
 // $conn is a PDO connection created in database-connect.php
-require __DIR__ . '/auth.php';
+require_once __DIR__ . '/navbar.php';
 require __DIR__ . '/database-connect.php';
 $isAdmin = is_logged_in();
 
@@ -35,9 +35,9 @@ try {
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main>
+<?php site_nav(); ?>
+  <main class="wide">
     <h1>Games</h1>
-    <p class="sub"><a href="/index.html">Home</a></p>
 
     <?php if ($error): ?>
       <div id="status">Could not load games: <?= h($error) ?></div>
