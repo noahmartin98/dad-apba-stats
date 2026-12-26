@@ -67,6 +67,11 @@ function stat_table($first, $heads, $rows, $sortable = false, $total = null, $em
     echo '</tbody></table></div>';
 }
 
+// Search box that filters the table on the page as you type (the filtering code lives in sort.js)
+function search_box($placeholder = 'Search…') {
+    echo '<input type="search" class="table-search" placeholder="' . h($placeholder) . '" aria-label="' . h($placeholder) . '" autocomplete="off">';
+}
+
 // Season filter (defaults to the latest season in the database; "all" = every season)
 function seasons($conn) { return $conn->query('SELECT DISTINCT season FROM game ORDER BY season DESC')->fetchAll(PDO::FETCH_COLUMN); }
 function pick_season($seasons) {

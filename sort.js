@@ -22,3 +22,33 @@ document.querySelectorAll('table.sortable').forEach(function (table) {
     });
   });
 });
+
+// Search box: filters the table on the page as you type. Any word order works, accents are ignored
+// (José = jose), and number-only columns are skipped so only names and team abbreviations are matched.
+document.querySelectorAll('input.table-search').forEach(function (box) {
+  var main = box.closest('main') || document;
+  var body = main.querySelector('table tbody');
+  if (!body) return;
+  var none = main.querySelector('.no-match');
+  if (!none) {
+    none = document.createElement('p');
+    none.className = 'hint no-match'; none.hidden = true; none.textContent = 'No matches.';
+    var wrap = body.closest('.table-wrap');
+    if (wrap) wrap.parentNode.insertBefore(none, wrap.nextSibling);
+  }
+  function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  var rows = Array.prototype.slice.call(body.rows).map(function (tr) {
+    var text = Array.prototype.filter.call(tr.cells, function (c) { return !/^[\d.\-+\s]*$/.test(c.textContent); })
+      .map(function (c) { return c.textContent; }).join(' ');
+    return { tr: tr, text: norm(text) };
+  });
+  box.addEventListener('input', function () {
+    var words = norm(box.value).split(/\s+/).filter(Boolean), shown = 0;
+    rows.forEach(function (r) {
+      var ok = words.every(function (w) { return r.text.indexOf(w) > -1; });
+      r.tr.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown > 0;
+  });
+});

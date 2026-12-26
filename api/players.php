@@ -30,7 +30,10 @@ try {
     <?php if ($error): ?>
       <div id="status">Could not load players: <?= htmlspecialchars($error) ?></div>
     <?php else: ?>
-      <div id="status"><?= count($players) ?> players</div>
+      <div class="toolbar">
+        <div id="status"><?= count($players) ?> players</div>
+        <input type="search" class="table-search" placeholder="Search players…" aria-label="Search players" autocomplete="off">
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -53,5 +56,6 @@ try {
       </div>
     <?php endif; ?>
   </main>
+  <script src="/sort.js"></script>
 </body>
 </html>

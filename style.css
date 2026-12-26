@@ -437,3 +437,44 @@ html { scroll-padding-top: 64px; }
 .leader-card .val { font-weight: 700; font-variant-numeric: tabular-nums; }
 .leader-card li.top .who a, .leader-card li.top .val { font-weight: 800; color: var(--accent); }
 .leader-note { margin: 8px 0 0; font-size: .75rem; color: var(--muted); }
+
+.leader-card .tm a { font-weight: 400; }
+
+/* ---------- Navbar dropdowns (open on hover or click) ---------- */
+.nav-dd { position: relative; }
+.nav-dd-btn {
+  background: none; border: 0; cursor: pointer; font: inherit; font-size: .95rem; font-weight: 500; color: var(--text);
+  padding: 12px 10px; border-bottom: 3px solid transparent;
+}
+.nav-dd-btn::after { content: " \25BE"; font-size: .75em; }
+.nav-dd:hover .nav-dd-btn, .nav-dd.open .nav-dd-btn, .nav-dd-btn:focus-visible { color: var(--accent); }
+.nav-dd-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.nav-dd.admin .nav-dd-btn { font-size: .88rem; color: var(--muted); }
+.nav-dd.admin:hover .nav-dd-btn, .nav-dd.admin.open .nav-dd-btn { color: var(--accent); }
+.nav-dd-menu {
+  display: none; position: absolute; top: 100%; left: 0; z-index: 30; min-width: 11rem; padding: 6px 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
+}
+.nav-dd.right .nav-dd-menu { left: auto; right: 0; }
+.nav-dd:hover .nav-dd-menu, .nav-dd:focus-within .nav-dd-menu, .nav-dd.open .nav-dd-menu { display: block; }
+.nav-links .nav-dd-menu a { display: block; padding: 8px 16px; border-bottom: none; font-size: .92rem; color: var(--text); }
+.nav-links .nav-dd-menu a:hover { background: var(--head-bg); color: var(--accent); }
+.nav-links .nav-dd-menu a.active { color: var(--accent); background: var(--head-bg); }
+.nav-logout { margin-left: 2px; }
+.nav-logout .linkbtn { font-size: .88rem; color: var(--muted); }
+@media (max-width: 860px) {
+  /* in the phone menu, dropdowns are simply shown open */
+  .nav-dd { width: 100%; }
+  .nav-dd-btn { width: 100%; text-align: left; padding: 10px 4px; border-bottom: 1px solid var(--border); pointer-events: none; }
+  .nav-dd-btn::after { content: ""; }
+  .nav-dd-menu { display: block; position: static; box-shadow: none; border: none; padding: 0 0 0 14px; min-width: 0; background: transparent; }
+  .nav-links .nav-dd-menu a { padding: 9px 4px; border-bottom: 1px solid var(--border); }
+}
+
+.table-search { max-width: 340px; }
+
+/* ---------- Toolbar: filter on the left, search on the right ---------- */
+.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.toolbar .filters { margin: 0; }
+.toolbar #status { margin: 0; }
+.toolbar .table-search { width: 100%; max-width: 300px; margin: 0; margin-left: auto; }

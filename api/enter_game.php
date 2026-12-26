@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($date !== '' && !DateTime::createFromFormat('Y-m-d', $date)) $errors[] = 'Date is not valid.';
         $round = trim($in['round'] ?? '');
         if ($round !== '' && !in_array($round, $rounds, true)) $errors[] = 'Pick a valid round.';
-        $gnum = trim($in['game_number'] ?? '') === '' ? null : n($in['game_number'], 'Game #', $errors);
+        $gnum = trim($in['game_number'] ?? '') === '' ? null : n($in['game_number'], 'Series game #', $errors);
 
         $tid = ['A' => (int)($in['team_id']['A'] ?? 0), 'H' => (int)($in['team_id']['H'] ?? 0)];
         if (!$tid['A'] || !$tid['H']) $errors[] = 'Pick both teams.';
@@ -167,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $ip = trim((string)($r['ip'] ?? ''));
                 if ($ip === '') $ip = '0';
                 if ($ip[0] === '.') $ip = '0' . $ip;   // ".2" means 0.2
-                if (!preg_match('/^\d{1,2}(\.[012])?$/', $ip)) { $errors[] = "Innings pitched \"$ip\" is not valid (use 6.1 or 6.2, never .3+)."; $ip = '0'; }
+                if (!preg_match('/^\d{1,2}(\.[012])?$/', $ip)) { $errors[] = "Innings pitched \"$ip\" is not valid. After the decimal point only .1 or .2 is allowed."; $ip = '0'; }
                 $row = ['game_id' => 0, 'player_id' => $pid, 'team_id' => $tid[$ha],
                         'game_started' => $gs, 'innings_pitched' => $ip, 'win' => isset($r['w']) ? 1 : 0, 'loss' => isset($r['l']) ? 1 : 0, 'save_credit' => isset($r['sv']) ? 1 : 0];
                 foreach ($pnum as $c => $label) $row[$c] = n($r[$c] ?? '', "Pitching $label", $errors);
@@ -234,7 +234,7 @@ function batRow($ha, $i, $r, $players, $positions, $bcols) {
 function pitRow($ha, $i, $r, $players, $pnum) {
     $p = "pit[$ha][$i]";
     $h = '<tr><td>' . sel($p . '[player_id]', $players, 'player_id', fn($x) => $x['last_name'] . ', ' . $x['first_name'], $r['player_id'] ?? 0) . '</td>';
-    $ipCell = '<td><input type="text" name="' . $p . '[ip]" value="' . h($r['ip'] ?? '') . '" size="4" maxlength="4" placeholder="6.2"></td>';
+    $ipCell = '<td><input type="text" name="' . $p . '[ip]" value="' . h($r['ip'] ?? '') . '" size="4" maxlength="4"></td>';
     foreach ($pnum as $c => $_) {
         $h .= '<td>' . numIn($p . "[$c]", $r[$c] ?? '') . '</td>';
         if ($c === 'walks') $h .= $ipCell;   // book order: SO, BB, IP, ER, R, H ...
@@ -270,7 +270,7 @@ for ($d = 0, $seed = []; $d < 9; $d++) $seed[] = ['order' => $d + 1];
       <label>Season <input type="text" name="season" value="<?= h($in['season'] ?? '2023') ?>" size="5"></label>
       <label>Date <input type="date" name="game_date" value="<?= h($in['game_date'] ?? '') ?>"></label>
       <label>Round <select name="round"><option value="">—</option><?php foreach ($rounds as $r): ?><option<?= ($in['round'] ?? '') === $r ? ' selected' : '' ?>><?= h($r) ?></option><?php endforeach; ?></select></label>
-      <label>Game # <input type="text" name="game_number" value="<?= h($in['game_number'] ?? '') ?>" size="3" placeholder="playoffs only"></label>
+      <label>Series game # <input type="text" name="game_number" value="<?= h($in['game_number'] ?? '') ?>" size="3"></label>
       <label>Away <?= sel('team_id[A]', $teamList, 'team_id', fn($t) => $t['name'], $in['team_id']['A'] ?? 0) ?></label>
       <label>Home <?= sel('team_id[H]', $teamList, 'team_id', fn($t) => $t['name'], $in['team_id']['H'] ?? 0) ?></label>
     </div>

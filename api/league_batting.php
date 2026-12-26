@@ -7,7 +7,7 @@ page_start('League batting', 'League batting');
 try {
     $seasons = seasons($conn);
     $season = pick_season($seasons);
-    season_form($seasons, $season);
+    echo '<div class="toolbar">'; season_form($seasons, $season); search_box('Search players or teams…'); echo '</div>';
 
     $sql = "SELECT p.player_id, p.first_name, p.last_name,
                    GROUP_CONCAT(DISTINCT t.abbr ORDER BY t.abbr SEPARATOR '/') AS teams, " . BAT_SUM . "
