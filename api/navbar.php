@@ -9,7 +9,7 @@ function site_nav($active = '') {
     $cur = $under[$page] ?? $page;
     $links = ['team_stats.php' => 'Team stats', 'leaders.php' => 'Leaders', 'records.php' => 'Records', 'league_batting.php' => 'Batting',
               'league_pitching.php' => 'Pitching', 'games.php' => 'Games', 'bracket.php' => 'Bracket'];
-    $league = ['players.php' => 'Players', 'teams.php' => 'Teams'];
+    $league = ['players.php' => 'Players', 'teams.php' => 'Teams', 'series.php' => 'Series'];
     $admin = ['add_player.php' => 'Add players', 'add_team.php' => 'Add team', 'roster.php' => 'Rosters'];
 
     $item = function ($href, $label, $extra = '') use ($cur) {

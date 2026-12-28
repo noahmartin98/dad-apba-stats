@@ -25,3 +25,7 @@ cd C:\Users\noah2\Desktop\dad-apba-stats
 git add .
 git commit -m "Describe your update"
 git push origin main
+
+Pull GitHub Edits to Local Environment:
+cd C:\Users\noah2\Desktop\dad-apba-stats
+git pull origin main

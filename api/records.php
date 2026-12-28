@@ -37,12 +37,20 @@ function record_card($title, $items, $fmt) {
     echo '</ol></div>';
 }
 
-function game_html($r, $opp, $ha) {
-    return '<a href="box_score.php?game_id=' . (int)$r['game_id'] . '">' . h(game_label($r['game_date'], $r['season'])) . '</a> '
-         . h(($ha === 'A' ? '@ ' : 'vs ') . ($opp ?? '?'));
+// "2023 WC G2" for a playoff game, "2023 RS" for a regular-season game
+function series_label($r) {
+    $abbr = ['Wild Card' => 'WC', 'Division Series' => 'DS', 'Championship Series' => 'CS', 'World Series' => 'WS'];
+    if (empty($r['round'])) return $r['season'] . ' RS';
+    $label = $r['season'] . ' ' . ($abbr[$r['round']] ?? $r['round']);
+    if (!empty($r['game_number'])) $label .= ' G' . (int)$r['game_number'];
+    return $label;
+}
+
+function game_html($r) {
+    return '<a href="box_score.php?game_id=' . (int)$r['game_id'] . '">' . h(series_label($r)) . '</a>';
 }
 function name_html($r) {
-    return '<a href="player.php?player_id=' . (int)$r['player_id'] . '">' . h($r['first_name'] . ' ' . $r['last_name']) . '</a>';
+    return '<a href="player.php?player_id=' . (int)$r['player_id'] . '">' . h($r['first_name'] . ' ' . $r['last_name']) . '</a> <span class="tabbr">' . h($r['team'] ?? '') . '</span>';
 }
 
 page_start('Single-game records', 'Single-game records');
@@ -54,16 +62,13 @@ try {
     season_form($seasons, $season);
     $where = $season ? ' AND g.season = ?' : '';
     $params = $season ? [$season] : [];
-    $joins = "JOIN game g ON g.game_id = X.game_id
-              LEFT JOIN team_statline ts ON ts.game_id = X.game_id AND ts.team_id = X.team_id
-              LEFT JOIN team_statline ot ON ot.game_id = X.game_id AND ot.team_id <> X.team_id
-              LEFT JOIN team tm ON tm.team_id = ot.team_id";
+    $joins = "JOIN game g ON g.game_id = X.game_id";
     $int = function ($v) { return (string)(int)$v; };
 
     // ---------- Batting ----------
     $st = $conn->prepare("SELECT b.player_id, b.hits, b.doubles, b.triples, b.home_runs, b.rbi, b.runs, b.walks, b.stolen_bases,
-            p.first_name, p.last_name, g.game_id, g.game_date, g.season, ts.home_away, tm.abbr AS opp
-        FROM batting_statline b JOIN player p ON p.player_id = b.player_id " . str_replace('X.', 'b.', $joins) . " WHERE 1=1$where");
+            p.first_name, p.last_name, g.game_id, g.game_date, g.season, g.round, g.game_number, pt.abbr AS team
+        FROM batting_statline b JOIN player p ON p.player_id = b.player_id JOIN team pt ON pt.team_id = b.team_id " . str_replace('X.', 'b.', $joins) . " WHERE 1=1$where");
     $st->execute($params);
     $bat = $st->fetchAll(PDO::FETCH_ASSOC);
     $batCards = [
@@ -72,30 +77,30 @@ try {
         'Total bases' => fn($r) => (int)$r['hits'] + (int)$r['doubles'] + 2 * (int)$r['triples'] + 3 * (int)$r['home_runs'],
         'Walks' => fn($r) => (int)$r['walks'], 'Stolen bases' => fn($r) => (int)$r['stolen_bases'],
     ];
-    echo '<h2>Batting</h2><div class="leaders">';
+    echo '<h2>Batting</h2><div class="leaders records">';
     foreach ($batCards as $title => $fn) {
         $items = [];
-        foreach ($bat as $r) { $v = $fn($r); if ($v > 0) $items[] = [name_html($r), game_html($r, $r['opp'], $r['home_away']), $v]; }
+        foreach ($bat as $r) { $v = $fn($r); if ($v > 0) $items[] = [name_html($r), game_html($r), $v]; }
         record_card($title, $items, $int);
     }
     echo '</div>';
 
     // ---------- Pitching ----------
     $st = $conn->prepare("SELECT ps.player_id, ps.strikeouts, ps.outs_recorded, p.first_name, p.last_name,
-            g.game_id, g.game_date, g.season, ts.home_away, tm.abbr AS opp
-        FROM pitching_statline ps JOIN player p ON p.player_id = ps.player_id " . str_replace('X.', 'ps.', $joins) . " WHERE 1=1$where");
+            g.game_id, g.game_date, g.season, g.round, g.game_number, pt.abbr AS team
+        FROM pitching_statline ps JOIN player p ON p.player_id = ps.player_id JOIN team pt ON pt.team_id = ps.team_id " . str_replace('X.', 'ps.', $joins) . " WHERE 1=1$where");
     $st->execute($params);
     $pit = $st->fetchAll(PDO::FETCH_ASSOC);
-    echo '<h2>Pitching</h2><div class="leaders">';
+    echo '<h2>Pitching</h2><div class="leaders records">';
     foreach (['Strikeouts' => ['strikeouts', $int], 'Innings pitched' => ['outs_recorded', function ($v) { return fmt_ip($v); }]] as $title => [$col, $fmt]) {
         $items = [];
-        foreach ($pit as $r) if ((int)$r[$col] > 0) $items[] = [name_html($r), game_html($r, $r['opp'], $r['home_away']), (int)$r[$col]];
+        foreach ($pit as $r) if ((int)$r[$col] > 0) $items[] = [name_html($r), game_html($r), (int)$r[$col]];
         record_card($title, $items, $fmt);
     }
     echo '</div>';
 
     // ---------- Teams and games ----------
-    $st = $conn->prepare("SELECT g.game_id, g.game_date, g.season, g.extras,
+    $st = $conn->prepare("SELECT g.game_id, g.game_date, g.season, g.round, g.game_number, g.extras,
             a.runs AS ar, a.hits AS ah, ta.abbr AS aa, ta.team_id AS atid,
             h.runs AS hr_, h.hits AS hh, th.abbr AS hab, th.team_id AS htid
         FROM game g
@@ -107,21 +112,20 @@ try {
     $tl = function ($id, $abbr) { return '<a href="team.php?team_id=' . (int)$id . '">' . h($abbr) . '</a>'; };
     $runs = $hits = $margin = $combined = $longest = [];
     foreach ($games as $g) {
-        $gameAway = game_html($g, $g['hab'], 'A');    // "date @ HOME"
-        $gameHome = game_html($g, $g['aa'], 'H');     // "date vs AWAY"
-        $runs[]   = [$tl($g['atid'], $g['aa']), $gameAway, (int)$g['ar']];
-        $runs[]   = [$tl($g['htid'], $g['hab']), $gameHome, (int)$g['hr_']];
-        $hits[]   = [$tl($g['atid'], $g['aa']), $gameAway, (int)$g['ah']];
-        $hits[]   = [$tl($g['htid'], $g['hab']), $gameHome, (int)$g['hh']];
+        $gameLink = game_html($g);
+        $runs[]   = [$tl($g['atid'], $g['aa']), $gameLink, (int)$g['ar']];
+        $runs[]   = [$tl($g['htid'], $g['hab']), $gameLink, (int)$g['hr_']];
+        $hits[]   = [$tl($g['atid'], $g['aa']), $gameLink, (int)$g['ah']];
+        $hits[]   = [$tl($g['htid'], $g['hab']), $gameLink, (int)$g['hh']];
         $d = (int)$g['ar'] - (int)$g['hr_'];
-        if ($d > 0) $margin[] = [$tl($g['atid'], $g['aa']), $gameAway, $d];
-        if ($d < 0) $margin[] = [$tl($g['htid'], $g['hab']), $gameHome, -$d];
+        if ($d > 0) $margin[] = [$tl($g['atid'], $g['aa']), $gameLink, $d];
+        if ($d < 0) $margin[] = [$tl($g['htid'], $g['hab']), $gameLink, -$d];
         $score = h($g['aa'] . ' ' . $g['ar'] . ', ' . $g['hab'] . ' ' . $g['hr_']);
-        $dateLink = '<a href="box_score.php?game_id=' . (int)$g['game_id'] . '">' . h(game_label($g['game_date'], $g['season'])) . '</a>';
+        $dateLink = '<a href="box_score.php?game_id=' . (int)$g['game_id'] . '">' . h(series_label($g)) . '</a>';
         $combined[] = [$score, $dateLink, (int)$g['ar'] + (int)$g['hr_']];
         if ((int)$g['extras'] > 9) $longest[] = [$score, $dateLink, (int)$g['extras']];
     }
-    echo '<h2>Teams and games</h2><div class="leaders">';
+    echo '<h2>Teams and games</h2><div class="leaders records">';
     record_card('Most runs by a team', $runs, $int);
     record_card('Most hits by a team', $hits, $int);
     record_card('Biggest margin of victory', $margin, $int);

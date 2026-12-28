@@ -9,7 +9,7 @@ $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // One series: the two teams (or null), the games between them, and who has won it
 function slot($round, $need, $a, $b, $byRound, &$matched) {
-    $s = ['a' => $a, 'b' => $b, 'wa' => 0, 'wb' => 0, 'games' => [], 'winner' => null];
+    $s = ['a' => $a, 'b' => $b, 'round' => $round, 'wa' => 0, 'wb' => 0, 'games' => [], 'winner' => null];
     if ($a && $b) {
         $key = min($a['team_id'], $b['team_id']) . '-' . max($a['team_id'], $b['team_id']);
         foreach ($byRound[$round][$key] ?? [] as $g) {
@@ -26,6 +26,7 @@ function slot($round, $need, $a, $b, $byRound, &$matched) {
 }
 
 function render_card($s, $col, $row, $seedOf) {
+    global $season;
     echo '<div class="b-card" style="grid-column:' . $col . ';grid-row:' . $row . ' / span 2">';
     foreach ([['a', 'wa'], ['b', 'wb']] as [$k, $w]) {
         $t = $s[$k];
@@ -40,8 +41,10 @@ function render_card($s, $col, $row, $seedOf) {
         echo '<span class="b-wins">' . ($t && $s['games'] ? (int)$s[$w] : '') . '</span></div>';
     }
     if ($s['games']) {
-        echo '<div class="b-games">';
-        foreach ($s['games'] as $i => $g) echo '<a href="box_score.php?game_id=' . (int)$g['game_id'] . '" title="' . h($g['title']) . '">G' . ($i + 1) . '</a>';
+        echo '<div class="b-games"><span class="b-gl">G</span>';
+        foreach ($s['games'] as $i => $g) echo '<a href="box_score.php?game_id=' . (int)$g['game_id'] . '" title="' . h($g['title']) . '">' . ($i + 1) . '</a>';
+        echo '<a class="b-series" href="series.php?season=' . (int)$season . '&amp;round=' . urlencode($s['round'])
+           . '&amp;t1=' . min($s['a']['team_id'], $s['b']['team_id']) . '&amp;t2=' . max($s['a']['team_id'], $s['b']['team_id']) . '" title="View the whole series" aria-label="View the whole series">&#8599;</a>';
         echo '</div>';
     }
     echo '</div>';
